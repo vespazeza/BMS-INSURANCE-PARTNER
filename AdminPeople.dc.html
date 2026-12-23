@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แอดมิน: รายชื่อผู้สมัคร</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Trirong:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24569B}a:hover{color:#10264D}
+input,button,select{font-family:inherit}
+:focus-visible{outline:3px solid #4C86D6;outline-offset:2px}
+.vt{border-collapse:separate;border-spacing:0;overflow:clip}
+.vt tbody tr:last-child td,.vt tbody tr:last-child th{border-bottom:0}
+
+</style>
+</helmet>
+<div style="min-height: 920px; display: flex; flex-wrap: wrap; background: #F5F7FA; color: #14233F; font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif; font-size: 16px; line-height: 1.65">
+<aside style="flex: 1 1 240px; box-sizing: border-box; padding: 28px 18px; background: #FFFFFF; border-right: 1px solid #D9E0EA; display: flex; flex-direction: column; gap: 28px"><div style="padding: 0 14px"><div style="font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; color: #10264D">BMS INSURANCE PARTNER</div><div style="font-size: 15px; color: #4A5A75">ผู้ดูแลระบบ</div></div><nav aria-label="เมนูผู้ดูแลระบบ" style="display: flex; flex-direction: column; gap: 4px"><a href="AdminSummary.dc.html" style="display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 6px; text-decoration: none; color: #4A5A75">สรุปผู้ลงทะเบียน</a><a href="AdminVideos.dc.html" style="display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 6px; text-decoration: none; color: #4A5A75">วิดีโอ</a><a href="AdminPeople.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 6px; text-decoration: none; background: #E6ECF5; color: #10264D; font-weight: 600">รายชื่อผู้สมัคร</a><a href="Main.dc.html" style="display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 6px; text-decoration: none; color: #4A5A75">ดูหน้าลงทะเบียน</a></nav></aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 48px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 36px; line-height: 1.5; font-weight: 500">ผู้สมัครเข้าร่วม</h1>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="p-q" style="font-weight: 600">ค้นหาชื่อหรือบริษัท</label>
+<input id="p-q" type="search" value="{{q}}" onChange="{{setQ}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
+</div>
+<button type="button" onClick="{{exportCsv}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 8px; background: #14233F; color: #FFFFFF; font-size: 17px; font-weight: 500; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.500 9L10 13.500 14.500 9M3 17h14"></path></svg>ส่งออก Excel</button>
+</div>
+<div role="status" style="min-height: 26px; font-weight: 600">{{msg}}</div>
+
+<div style="overflow-x: auto">
+<table class="vt" style="width: 100%; min-width: 820px; background: #FFFFFF; border-radius: 8px; text-align: left">
+<thead><tr>
+<th scope="col" style="width: 28%; padding: 14px 20px; font-size: 15px; border-bottom: 1px solid #14233F">ชื่อ</th>
+<th scope="col" style="width: 28%; padding: 14px 20px; font-size: 15px; border-bottom: 1px solid #14233F">บริษัท</th>
+<th scope="col" style="width: 24%; padding: 14px 20px; font-size: 15px; border-bottom: 1px solid #14233F">อีเมล</th>
+<th scope="col" style="width: 20%; padding: 14px 20px; font-size: 15px; border-bottom: 1px solid #14233F">วิดีโอ</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<tr>
+<th scope="row" style="padding: 14px 20px; font-weight: 600; border-bottom: 1px solid #D8DFE9">{{r.name}}</th>
+<td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">{{r.company}}</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">[อีเมล]</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">{{r.video}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 17px">ไม่พบผู้สมัครที่ตรงกับคำค้น</p></sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const mk = (i, dl) => ({ name: '[ชื่อผู้สมัคร ' + i + ']', company: '[บริษัท ' + i + ']', dl });
+this.all = [mk(1, true), mk(2, true), mk(3, false), mk(4, true), mk(5, false), mk(6, false)];
+this.state = { q: '', msg: '' };
+}
+renderVals() {
+const s = this.state, all = this.all, q = s.q.trim();
+const rows = all.filter((p) => (!q || (p.name + p.company).includes(q)));
+return {
+q: s.q, msg: s.msg || 'แสดง ' + rows.length + ' รายการ', none: rows.length === 0,
+setQ: (e) => this.setState({ q: e.target.value }),
+exportCsv: () => this.setState({ msg: 'ต้นแบบ: จะส่งออกไฟล์ได้เมื่อเชื่อมฐานข้อมูลจริง' }),
+rows: rows.map((p) => ({ ...p, video: p.dl ? 'โหลดแล้ว' : 'ยังไม่โหลด' }))
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1020,
+      "title": "1 ลงทะเบียน",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Videos.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1540,
+      "title": "2 ดาวน์โหลดวิดีโอ",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminVideos.dc.html",
+      "x": 0,
+      "y": 1920,
+      "w": 1280,
+      "h": 920,
+      "title": "3 แอดมิน: อัปโหลดวิดีโอ",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminPeople.dc.html",
+      "x": 1360,
+      "y": 1920,
+      "w": 1280,
+      "h": 920,
+      "title": "4 แอดมิน: รายชื่อผู้สมัคร",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminSummary.dc.html",
+      "x": 2720,
+      "y": 1920,
+      "w": 1280,
+      "h": 1350,
+      "title": "5 แอดมิน: สรุปผู้ลงทะเบียน",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 2640,
+      "text": "ฝั่งผู้สมัคร",
+      "kind": "title1"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 1660,
+      "w": 240,
+      "maxW": 4000,
+      "text": "ฝั่งผู้ดูแลระบบ",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
