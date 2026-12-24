@@ -50,6 +50,14 @@ input,button,select{font-family:inherit}
 <button type="button" onClick="{{publish}}" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #10264D; color: #FFFFFF; font-size: 17px; font-weight: 500; cursor: pointer">เผยแพร่ให้ผู้สมัคร</button>
 <button type="button" onClick="{{draft}}" style="min-height: 48px; padding: 0 22px; border: 1px solid #14233F; border-radius: 8px; background: #FFFFFF; color: #14233F; font-size: 17px; font-weight: 500; cursor: pointer">เก็บเป็นฉบับร่าง</button>
 </div>
+<div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid #D9E0EA; display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 600">ไฟล์ใหญ่กว่า 30MB? อัปโหลดเข้า Google Drive เองก่อน แล้ววางลิงก์ที่นี่</span>
+<input type="text" placeholder="วางลิงก์ Google Drive ของไฟล์วิดีโอ (ต้องแชร์เป็น Anyone with the link)" value="{{driveUrl}}" onChange="{{setDriveUrl}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" onClick="{{publishLink}}" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #10264D; color: #FFFFFF; font-size: 17px; font-weight: 500; cursor: pointer">เพิ่มจากลิงก์ (เผยแพร่)</button>
+<button type="button" onClick="{{draftLink}}" style="min-height: 48px; padding: 0 22px; border: 1px solid #14233F; border-radius: 8px; background: #FFFFFF; color: #14233F; font-size: 17px; font-weight: 500; cursor: pointer">เพิ่มจากลิงก์ (ฉบับร่าง)</button>
+</div>
+</div>
 </div>
 </section>
 
@@ -84,7 +92,7 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 this.rawFile = null;
-this.state = { file: null, pct: 0, title: '', msg: 'กำลังโหลดรายการวิดีโอ...', busy: false, rows: [] };
+this.state = { file: null, pct: 0, title: '', driveUrl: '', msg: 'กำลังโหลดรายการวิดีโอ...', busy: false, rows: [] };
 }
 componentDidMount() { this.load(); }
 load() {
@@ -128,17 +136,37 @@ this.setState({ busy: false, msg: res && res.error === 'not_video' ? 'ไฟล�
 };
 reader.readAsDataURL(file);
 }
+saveLink(live) {
+const s = this.state;
+if (!s.driveUrl.trim()) { this.setState({ msg: 'วางลิงก์ Google Drive ก่อน' }); return; }
+if (!s.title.trim()) { this.setState({ msg: 'ใส่ชื่อวิดีโอก่อน' }); return; }
+if (s.busy) return;
+this.setState({ busy: true, msg: 'กำลังเพิ่มวิดีโอจากลิงก์...' });
+window.apiPost('admin_add_video_link', { title: s.title.trim(), isLive: live, driveUrl: s.driveUrl.trim() }).then((res) => {
+if (res && res.id) {
+this.setState({
+rows: [{ id: res.id, title: res.title, size: this.size(res.sizeBytes), live: res.isLive }, ...this.state.rows],
+driveUrl: '', title: '', msg: live ? 'เผยแพร่แล้ว' : 'เก็บเป็นฉบับร่างแล้ว', busy: false
+});
+} else {
+const msgs = { not_video: 'ไฟล์นี้ไม่ใช่วิดีโอ', file_not_found: 'หาไฟล์ไม่เจอ เช็คว่าแชร์ลิงก์แบบ Anyone with the link แล้ว', bad_drive_link: 'ลิงก์ Google Drive ไม่ถูกต้อง' };
+this.setState({ busy: false, msg: (res && msgs[res.message]) || 'เพิ่มวิดีโอไม่สำเร็จ ลองใหม่อีกครั้ง' });
+}
+}).catch(() => this.setState({ busy: false, msg: 'เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง' }));
+}
 renderVals() {
 const s = this.state;
 return {
 fileName: s.file ? s.file.name : 'ยังไม่ได้เลือกไฟล์',
 fileInfo: s.file ? s.file.size + ' · ' + s.pct + '%' : '',
-pct: s.pct, title: s.title, msg: s.msg,
+pct: s.pct, title: s.title, msg: s.msg, driveUrl: s.driveUrl,
 setTitle: (e) => this.setState({ title: e.target.value }),
+setDriveUrl: (e) => this.setState({ driveUrl: e.target.value }),
 choose: (e) => { this.take(e.target.files && e.target.files[0]); e.target.value = ''; },
 over: (e) => e.preventDefault(),
 drop: (e) => { e.preventDefault(); this.take(e.dataTransfer.files && e.dataTransfer.files[0]); },
 publish: () => this.save(true), draft: () => this.save(false),
+publishLink: () => this.saveLink(true), draftLink: () => this.saveLink(false),
 rows: s.rows.map((r) => ({
 ...r,
 status: r.live ? 'เผยแพร่แล้ว' : 'ฉบับร่าง',

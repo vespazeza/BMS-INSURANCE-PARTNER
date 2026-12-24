@@ -97,6 +97,7 @@ function doPost(e) {
   try {
     if (action === 'register') return json_(apiRegister_(body));
     if (action === 'admin_add_video') return json_(apiAdminAddVideo_(body));
+    if (action === 'admin_add_video_link') return json_(apiAdminAddVideoByLink_(body));
     if (action === 'admin_toggle_video') return json_(apiAdminToggleVideo_(body.id, !!body.isLive));
     if (action === 'admin_delete_video') return json_(apiAdminDeleteVideo_(body.id));
     return json_({ error: 'unknown_action' });
@@ -227,6 +228,45 @@ function apiAdminAddVideo_(body) {
 
   var id = Utilities.getUuid();
   var sizeBytes = bytes.length;
+  videosSheet_().appendRow([id, title, file.getId(), sizeBytes, isLive, new Date()]);
+  return { id: id, title: title, sizeBytes: sizeBytes, isLive: isLive };
+}
+
+function extractDriveFileId_(input) {
+  input = String(input || '').trim();
+  var patterns = [/\/d\/([a-zA-Z0-9_-]{15,})/, /[?&]id=([a-zA-Z0-9_-]{15,})/];
+  for (var i = 0; i < patterns.length; i++) {
+    var m = input.match(patterns[i]);
+    if (m) return m[1];
+  }
+  if (/^[a-zA-Z0-9_-]{15,}$/.test(input)) return input;
+  return null;
+}
+
+function apiAdminAddVideoByLink_(body) {
+  var title = String(body.title || '').trim();
+  var isLive = body.isLive === true;
+  var fileId = extractDriveFileId_(body.driveUrl);
+
+  if (!title) return { error: 'invalid', message: 'missing_title' };
+  if (!fileId) return { error: 'invalid', message: 'bad_drive_link' };
+
+  var file;
+  try {
+    file = DriveApp.getFileById(fileId);
+  } catch (e) {
+    return { error: 'invalid', message: 'file_not_found' };
+  }
+  if (!/^video\//.test(file.getMimeType())) return { error: 'not_video' };
+
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    // ignore
+  }
+
+  var id = Utilities.getUuid();
+  var sizeBytes = file.getSize();
   videosSheet_().appendRow([id, title, file.getId(), sizeBytes, isLive, new Date()]);
   return { id: id, title: title, sizeBytes: sizeBytes, isLive: isLive };
 }
