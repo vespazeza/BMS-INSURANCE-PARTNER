@@ -6,6 +6,7 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
+<script src="./_runtime/config.js"></script>
 </head>
 <body>
 <x-dc>
@@ -25,7 +26,6 @@ input,button,select{font-family:inherit}
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px 40px 48px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
 <h1 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 36px; line-height: 1.5; font-weight: 500">สรุปผู้ลงทะเบียน</h1>
-<span style="padding: 4px 14px; border-radius: 8px; background: #EFE3C6; font-size: 15px; font-weight: 600">ตัวเลขตัวอย่าง</span>
 </div>
 
 <section style="position: relative; overflow: hidden; border-radius: 8px; background: #10264D; color: #FFFFFF; padding: 30px 36px 34px">
@@ -33,7 +33,7 @@ input,button,select{font-family:inherit}
 <div style="position: relative; display: flex; flex-direction: column; gap: 22px">
 <div><div style="font-size: 18px">ผู้ลงทะเบียนทั้งหมด</div><div style="font-family: Trirong, 'Noto Serif Thai', serif; font-size: 92px; line-height: 1.2; font-weight: 500">{{total}}</div></div>
 <div style="max-width: 560px; display: flex; flex-wrap: wrap; gap: 16px"><div style="flex: 1 1 120px; padding-left: 20px; border-left: 1px solid #4A6594"><div style="color: #C9D6EA">โหลดวิดีโอแล้ว</div><div style="font-family: Trirong, 'Noto Serif Thai', serif; font-size: 34px; line-height: 1.4; font-weight: 500">{{got}}</div></div><div style="flex: 1 1 120px; padding-left: 20px; border-left: 1px solid #4A6594"><div style="color: #C9D6EA">ยังไม่โหลดวิดีโอ</div><div style="font-family: Trirong, 'Noto Serif Thai', serif; font-size: 34px; line-height: 1.4; font-weight: 500">{{notGot}}</div></div></div>
-<div style="max-width: 560px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 16px"><span>ดาวน์โหลดวิดีโอแล้ว 101 จาก 136 คน</span><strong style="font-weight: 600">74%</strong></div><div style="height: 6px; border-radius: 3px; background: #38507A"><div style="width: 74%; height: 6px; border-radius: 3px; background: #D3B06A"></div></div></div>
+<div style="max-width: 560px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 16px"><span>{{progressText}}</span><strong style="font-weight: 600">{{progressPct}}%</strong></div><div style="height: 6px; border-radius: 3px; background: #38507A"><div style="width: {{progressPct}}%; height: 6px; border-radius: 3px; background: #D3B06A"></div></div></div>
 </div>
 </section>
 
@@ -65,13 +65,17 @@ input,button,select{font-family:inherit}
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
 <section style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; padding: 26px 28px; display: flex; flex-direction: column; gap: 18px">
 <h2 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 24px; line-height: 1.4; font-weight: 500">วิดีโอที่ถูกโหลด</h2>
-<div><div style="display: flex; justify-content: space-between; gap: 16px"><span>[ชื่อวิดีโอที่ 1]</span><strong style="font-weight: 600">97 ครั้ง</strong></div><div style="height: 8px; width: 100%; border-radius: 0 4px 4px 0; background: #24569B"></div></div>
-<div><div style="display: flex; justify-content: space-between; gap: 16px"><span>[ชื่อวิดีโอที่ 2]</span><strong style="font-weight: 600">74 ครั้ง</strong></div><div style="height: 8px; width: 76.3%; border-radius: 0 4px 4px 0; background: #24569B"></div></div>
-<div><div style="display: flex; justify-content: space-between; gap: 16px"><span>[ชื่อวิดีโอที่ 3]</span><strong style="font-weight: 600">41 ครั้ง</strong></div><div style="height: 8px; width: 42.3%; border-radius: 0 4px 4px 0; background: #24569B"></div></div>
+<sc-if value="{{noVideos}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #4A5A75">ยังไม่มีวิดีโอในระบบ</p></sc-if>
+<sc-for list="{{videoBars}}" as="v" hint-placeholder-count="3">
+<div><div style="display: flex; justify-content: space-between; gap: 16px"><span>{{v.title}}</span><strong style="font-weight: 600">{{v.count}} ครั้ง</strong></div><div style="height: 8px; width: {{v.pct}}%; border-radius: 0 4px 4px 0; background: #24569B"></div></div>
+</sc-for>
 </section>
 <section style="flex: 1 1 380px; min-width: 0; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; padding: 26px 28px; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px"><h2 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 24px; line-height: 1.4; font-weight: 500">ลงทะเบียนล่าสุด</h2><a href="AdminPeople.dc.html" style="display: flex; align-items: center; min-height: 44px; font-weight: 600">ดูรายชื่อทั้งหมด</a></div>
-<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #D9E0EA"><span><span style="font-weight: 600">[ชื่อผู้สมัคร 1]</span> · [บริษัท 1]</span><span style="flex: none; padding: 2px 12px; border-radius: 6px; font-size: 15px; background: #DCEBE3">โหลดแล้ว</span></div><div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #D9E0EA"><span><span style="font-weight: 600">[ชื่อผู้สมัคร 2]</span> · [บริษัท 2]</span><span style="flex: none; padding: 2px 12px; border-radius: 6px; font-size: 15px; background: #DCEBE3">โหลดแล้ว</span></div><div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #D9E0EA"><span><span style="font-weight: 600">[ชื่อผู้สมัคร 3]</span> · [บริษัท 3]</span><span style="flex: none; padding: 2px 12px; border-radius: 6px; font-size: 15px; background: #EEF1F5">ยังไม่โหลด</span></div><div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #D9E0EA"><span><span style="font-weight: 600">[ชื่อผู้สมัคร 4]</span> · [บริษัท 4]</span><span style="flex: none; padding: 2px 12px; border-radius: 6px; font-size: 15px; background: #DCEBE3">โหลดแล้ว</span></div>
+<sc-if value="{{noRecent}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #4A5A75">ยังไม่มีผู้ลงทะเบียน</p></sc-if>
+<sc-for list="{{recentRows}}" as="r" hint-placeholder-count="4">
+<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #D9E0EA"><span><span style="font-weight: 600">{{r.name}}</span> · {{r.company}}</span><span style="flex: none; padding: 2px 12px; border-radius: 6px; font-size: 15px; background: {{r.bg}}">{{r.label}}</span></div>
+</sc-for>
 </section>
 </div>
 </main>
@@ -81,23 +85,39 @@ input,button,select{font-family:inherit}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.daily = [5, 8, 7, 12, 11, 3, 5, 15, 11, 13, 16, 10, 8, 12];
-this.state = { range: 14, sel: null };
+this.state = { range: 14, sel: null, data: null };
+}
+componentDidMount() { this.load(); }
+load() {
+window.apiGet('admin_summary', { days: this.state.range }).then((data) => this.setState({ data, sel: null }));
 }
 renderVals() {
-const s = this.state, add = (a) => a.reduce((x, y) => x + y, 0);
-const all = this.daily.map((v, i) => ({ n: i + 1, a: v })).slice(-s.range);
-const text = (d) => 'วันที่ ' + d.n + ': ' + d.a + ' คน';
+const s = this.state;
+const data = s.data || { total: 0, downloaded: 0, notDownloaded: 0, daily: [], videoDownloads: [], recent: [] };
+const add = (a) => a.reduce((x, y) => x + y, 0);
+const all = data.daily.map((d, i) => ({ n: i + 1, a: d.count, date: d.date }));
+const text = (d) => d.date + ': ' + d.a + ' คน';
 const cur = all.find((d) => d.n === s.sel);
-const total = add(this.daily), got = 101;
+const maxDaily = Math.max(1, ...all.map((d) => d.a));
+const maxVideo = Math.max(1, ...data.videoDownloads.map((v) => v.count));
+const progressPct = data.total > 0 ? Math.round((data.downloaded / data.total) * 100) : 0;
 return {
-total, got, notGot: total - got,
+total: data.total, got: data.downloaded, notGot: data.notDownloaded,
+progressText: 'ดาวน์โหลดวิดีโอแล้ว ' + data.downloaded + ' จาก ' + data.total + ' คน', progressPct,
 is7: s.range === 7, is14: s.range === 14,
 bg7: s.range === 7 ? '#0B1B36' : '#F1F4F8', fg7: s.range === 7 ? '#FFFFFF' : '#0B1B36',
 bg14: s.range === 14 ? '#0B1B36' : '#F1F4F8', fg14: s.range === 14 ? '#FFFFFF' : '#0B1B36',
-pick7: () => this.setState({ range: 7, sel: null }), pick14: () => this.setState({ range: 14, sel: null }),
+pick7: () => this.setState({ range: 7 }, () => this.load()), pick14: () => this.setState({ range: 14 }, () => this.load()),
 readout: cur ? text(cur) : 'รวม ' + s.range + ' วัน: ' + add(all.map((d) => d.a)) + ' คน',
-days: all.map((d) => ({ n: d.n, sum: d.a, h1: d.a * 12, aria: text(d), bg: d.n === s.sel ? '#F1F4F8' : 'transparent', show: () => this.setState({ sel: d.n }) }))
+days: all.map((d) => ({ n: d.n, sum: d.a, h1: Math.round((d.a / maxDaily) * 200), aria: text(d), bg: d.n === s.sel ? '#F1F4F8' : 'transparent', show: () => this.setState({ sel: d.n }) })),
+noVideos: data.videoDownloads.length === 0,
+videoBars: data.videoDownloads.map((v) => ({ title: v.title, count: v.count, pct: Math.round((v.count / maxVideo) * 100) })),
+noRecent: data.recent.length === 0,
+recentRows: data.recent.map((r) => ({
+name: r.name, company: r.company,
+label: r.downloaded ? 'โหลดแล้ว' : 'ยังไม่โหลด',
+bg: r.downloaded ? '#DCEBE3' : '#EEF1F5'
+}))
 };
 }
 }

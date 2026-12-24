@@ -6,6 +6,7 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
+<script src="./_runtime/config.js"></script>
 </head>
 <body>
 <x-dc>
@@ -68,7 +69,7 @@ input,button,select{font-family:inherit}
 <th scope="row" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #D8DFE9; overflow-wrap: anywhere">{{r.title}}</th>
 <td style="padding: 12px 20px; color: #44526B; border-bottom: 1px solid #D8DFE9">{{r.size}}</td>
 <td style="padding: 12px 20px; border-bottom: 1px solid #D8DFE9"><span style="display: inline-block; padding: 2px 12px; border-radius: 6px; font-size: 15px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.status}}</span></td>
-<td style="padding: 12px 20px; border-bottom: 1px solid #D8DFE9"><button type="button" onClick="{{r.toggle}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #7A8AA3; border-radius: 8px; background: #FFFFFF; color: #14233F; font-size: 15px; font-weight: 500; cursor: pointer">{{r.action}}</button></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #D8DFE9"><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" onClick="{{r.toggle}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #7A8AA3; border-radius: 8px; background: #FFFFFF; color: #14233F; font-size: 15px; font-weight: 500; cursor: pointer">{{r.action}}</button><button type="button" onClick="{{r.remove}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #B3261E; border-radius: 8px; background: #FFFFFF; color: #B3261E; font-size: 15px; font-weight: 500; cursor: pointer">ลบ</button></div></td>
 </tr>
 </sc-for>
 </tbody>
@@ -82,37 +83,50 @@ input,button,select{font-family:inherit}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = {
-file: null, pct: 0, title: '', msg: '',
-rows: [
-{ id: 1, title: '[ชื่อวิดีโอที่ 1]', size: '[ขนาด]', live: true },
-{ id: 2, title: '[ชื่อวิดีโอที่ 2]', size: '[ขนาด]', live: true },
-{ id: 3, title: '[ชื่อวิดีโอที่ 3]', size: '[ขนาด]', live: true }
-]
-};
+this.rawFile = null;
+this.state = { file: null, pct: 0, title: '', msg: 'กำลังโหลดรายการวิดีโอ...', busy: false, rows: [] };
 }
-componentWillUnmount() { clearInterval(this.timer); }
+componentDidMount() { this.load(); }
+load() {
+window.apiGet('admin_videos').then((rows) => {
+this.setState({
+rows: (rows || []).map((r) => ({ id: r.id, title: r.title, size: this.size(r.sizeBytes), live: r.isLive })),
+msg: ''
+});
+}).catch(() => this.setState({ msg: 'โหลดรายการวิดีโอไม่สำเร็จ' }));
+}
 size(b) { return b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'; }
 take(f) {
 if (!f) return;
-clearInterval(this.timer);
-if (!/^video\//.test(f.type)) { this.setState({ file: null, pct: 0, msg: 'ไฟล์นี้ไม่ใช่วิดีโอ เลือกไฟล์ MP4, MOV หรือ WebM' }); return; }
-this.setState({ file: { name: f.name, size: this.size(f.size) }, pct: 0, title: f.name.replace(/\.[^.]+$/, ''), msg: 'กำลังอัปโหลด' });
-this.timer = setInterval(() => {
-const pct = Math.min(100, this.state.pct + 10);
-if (pct === 100) clearInterval(this.timer);
-this.setState({ pct, msg: pct === 100 ? 'อัปโหลดเสร็จ ตรวจชื่อแล้วเผยแพร่ได้เลย' : 'กำลังอัปโหลด' });
-}, 180);
+if (!/^video\//.test(f.type)) { this.rawFile = null; this.setState({ file: null, pct: 0, msg: 'ไฟล์นี้ไม่ใช่วิดีโอ เลือกไฟล์ MP4, MOV หรือ WebM' }); return; }
+this.rawFile = f;
+this.setState({ file: { name: f.name, size: this.size(f.size) }, pct: 100, title: f.name.replace(/\.[^.]+$/, ''), msg: '' });
 }
 save(live) {
 const s = this.state;
-if (!s.file) { this.setState({ msg: 'เลือกไฟล์วิดีโอก่อน' }); return; }
-if (s.pct < 100) { this.setState({ msg: 'รอให้อัปโหลดเสร็จก่อน' }); return; }
+if (!this.rawFile) { this.setState({ msg: 'เลือกไฟล์วิดีโอก่อน' }); return; }
 if (!s.title.trim()) { this.setState({ msg: 'ใส่ชื่อวิดีโอก่อน' }); return; }
+if (s.busy) return;
+this.setState({ busy: true, msg: 'กำลังอัปโหลด (ไฟล์ใหญ่อาจใช้เวลาสักครู่)' });
+const file = this.rawFile;
+const reader = new FileReader();
+reader.onload = () => {
+const base64 = String(reader.result).split(',')[1];
+window.apiPost('admin_add_video', {
+title: s.title.trim(), isLive: live, fileBase64: base64, mimeType: file.type, fileName: file.name
+}).then((res) => {
+if (res && res.id) {
+this.rawFile = null;
 this.setState({
-rows: [{ id: Date.now(), title: s.title.trim(), size: s.file.size, live }, ...s.rows],
-file: null, pct: 0, title: '', msg: live ? 'เผยแพร่แล้ว' : 'เก็บเป็นฉบับร่างแล้ว'
+rows: [{ id: res.id, title: res.title, size: this.size(res.sizeBytes), live: res.isLive }, ...this.state.rows],
+file: null, pct: 0, title: '', msg: live ? 'เผยแพร่แล้ว' : 'เก็บเป็นฉบับร่างแล้ว', busy: false
 });
+} else {
+this.setState({ busy: false, msg: res && res.error === 'not_video' ? 'ไฟล์นี้ไม่ใช่วิดีโอ เลือกไฟล์ MP4, MOV หรือ WebM' : 'อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง' });
+}
+}).catch(() => this.setState({ busy: false, msg: 'เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง' }));
+};
+reader.readAsDataURL(file);
 }
 renderVals() {
 const s = this.state;
@@ -130,7 +144,15 @@ rows: s.rows.map((r) => ({
 status: r.live ? 'เผยแพร่แล้ว' : 'ฉบับร่าง',
 bg: r.live ? '#DCEBE3' : '#E3E7ED', fg: r.live ? '#0B1B36' : '#44526B',
 action: r.live ? 'ซ่อนจากผู้สมัคร' : 'เผยแพร่',
-toggle: () => this.setState({ rows: this.state.rows.map((x) => (x.id === r.id ? { ...x, live: !x.live } : x)) })
+toggle: () => window.apiPost('admin_toggle_video', { id: r.id, isLive: !r.live }).then((res) => {
+if (res && !res.error) this.setState({ rows: this.state.rows.map((x) => (x.id === r.id ? { ...x, live: res.isLive } : x)) });
+}),
+remove: () => {
+if (!confirm('ลบวิดีโอ "' + r.title + '" ใช่หรือไม่')) return;
+window.apiPost('admin_delete_video', { id: r.id }).then((res) => {
+if (res && res.ok) this.setState({ rows: this.state.rows.filter((x) => x.id !== r.id) });
+});
+}
 }))
 };
 }

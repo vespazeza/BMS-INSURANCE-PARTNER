@@ -6,6 +6,7 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
+<script src="./_runtime/config.js"></script>
 </head>
 <body>
 <x-dc>
@@ -48,7 +49,7 @@ input,button,select{font-family:inherit}
 <tr>
 <th scope="row" style="padding: 14px 20px; font-weight: 600; border-bottom: 1px solid #D8DFE9">{{r.name}}</th>
 <td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">{{r.company}}</td>
-<td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">[อีเมล]</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">{{r.email}}</td>
 <td style="padding: 14px 20px; border-bottom: 1px solid #D8DFE9">{{r.video}}</td>
 </tr>
 </sc-for>
@@ -63,18 +64,22 @@ input,button,select{font-family:inherit}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-const mk = (i, dl) => ({ name: '[ชื่อผู้สมัคร ' + i + ']', company: '[บริษัท ' + i + ']', dl });
-this.all = [mk(1, true), mk(2, true), mk(3, false), mk(4, true), mk(5, false), mk(6, false)];
-this.state = { q: '', msg: '' };
+this.state = { q: '', msg: 'กำลังโหลด...', rows: [] };
+}
+componentDidMount() { this.load(); }
+load() {
+window.apiGet('admin_registrants', { q: this.state.q.trim() }).then((rows) => {
+rows = rows || [];
+this.setState({ rows, msg: 'แสดง ' + rows.length + ' รายการ' });
+}).catch(() => this.setState({ msg: 'โหลดรายชื่อไม่สำเร็จ' }));
 }
 renderVals() {
-const s = this.state, all = this.all, q = s.q.trim();
-const rows = all.filter((p) => (!q || (p.name + p.company).includes(q)));
+const s = this.state;
 return {
-q: s.q, msg: s.msg || 'แสดง ' + rows.length + ' รายการ', none: rows.length === 0,
-setQ: (e) => this.setState({ q: e.target.value }),
+q: s.q, msg: s.msg, none: s.rows.length === 0,
+setQ: (e) => { this.setState({ q: e.target.value }); setTimeout(() => this.load(), 0); },
 exportCsv: () => this.setState({ msg: 'ต้นแบบ: จะส่งออกไฟล์ได้เมื่อเชื่อมฐานข้อมูลจริง' }),
-rows: rows.map((p) => ({ ...p, video: p.dl ? 'โหลดแล้ว' : 'ยังไม่โหลด' }))
+rows: s.rows.map((p) => ({ ...p, video: p.downloaded ? 'โหลดแล้ว' : 'ยังไม่โหลด' }))
 };
 }
 }
