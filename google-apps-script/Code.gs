@@ -160,7 +160,7 @@ function apiListVideos_() {
   var rows = sheetRows_(videosSheet_()).filter(function (r) { return r.IsLive === true; });
   rows.sort(function (a, b) { return new Date(a.CreatedAt) - new Date(b.CreatedAt); });
   return rows.map(function (r) {
-    return { id: r.ID, title: r.Title, sizeBytes: r.SizeBytes };
+    return { id: r.ID, title: r.Title, sizeBytes: r.SizeBytes, driveFileId: r.DriveFileId };
   });
 }
 
