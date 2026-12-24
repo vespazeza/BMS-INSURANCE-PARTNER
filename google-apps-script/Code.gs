@@ -115,7 +115,7 @@ function apiRegister_(body) {
   var phone = String(body.phone || '').replace(/[\s-]/g, '');
   var consent = body.consent === true;
 
-  var valid = !!name && !!company && !!role && EMAIL_RE.test(email) && PHONE_RE.test(phone) && consent;
+  var valid = !!name && !!company && EMAIL_RE.test(email) && PHONE_RE.test(phone) && consent;
   if (!valid) return { error: 'invalid' };
 
   var lock = LockService.getScriptLock();

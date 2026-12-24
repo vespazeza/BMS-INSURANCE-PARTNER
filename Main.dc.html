@@ -31,7 +31,7 @@ input,button,select{font-family:inherit}
 </div></div>
 <div style="position: relative; display: flex; flex-direction: column; gap: 28px">
 <div>
-<p style="margin: 0 0 10px; font-size: 18px; color: #E0C48A">ประชุมหารือแนวทางการพัฒนาระบบ BMS SMART INSURANCE KIOSK ร่วมกับตัวแทนบริษัทประกัน</p>
+<p style="margin: 0 0 10px; font-size: 18px; color: #E0C48A">ประชุมหารือแนวทางการพัฒนาระบบ BMS SMART INSURANCE KIOSK</p>
 <h1 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: clamp(38px, 4.6vw, 58px); line-height: 1.42; font-weight: 500"><span style="display: block">ลงทะเบียน</span><span style="display: block">เข้าร่วมประชุม</span></h1>
 </div>
 <dl style="margin: 0; font-size: 16px"><div style="display: flex; gap: 20px; padding: 12px 0; border-top: 1px solid #38507A"><dt style="flex: none; width: 104px; color: #B9C8DF">วันและเวลา</dt><dd style="margin: 0; font-weight: 500">[วัน เดือน ปี เวลา]</dd></div><div style="display: flex; gap: 20px; padding: 12px 0; border-top: 1px solid #38507A"><dt style="flex: none; width: 104px; color: #B9C8DF">รูปแบบ</dt><dd style="margin: 0; font-weight: 500">ประชุมออนไลน์</dd></div><div style="display: flex; gap: 20px; padding: 12px 0; border-top: 1px solid #38507A"><dt style="flex: none; width: 104px; color: #B9C8DF">ปิดรับสมัคร</dt><dd style="margin: 0; font-weight: 500">[วันปิดรับ]</dd></div></dl>
@@ -56,15 +56,11 @@ input,button,select{font-family:inherit}
 <input id="f-name" type="text" autocomplete="name" value="{{name}}" onChange="{{setName}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
 <sc-if value="{{errName}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 15px; color: #B3261E">กรุณากรอกชื่อ–นามสกุล</div></sc-if>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 22px 20px"><div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
 <label for="f-company" style="font-weight: 500">บริษัท / หน่วยงาน</label>
 <input id="f-company" type="text" autocomplete="organization" value="{{company}}" onChange="{{setCompany}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
 <sc-if value="{{errCompany}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 15px; color: #B3261E">กรุณากรอกบริษัทหรือหน่วยงาน</div></sc-if>
-</div><div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
-<label for="f-role" style="font-weight: 500">ตำแหน่ง</label>
-<input id="f-role" type="text" autocomplete="organization-title" value="{{role}}" onChange="{{setRole}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
-<sc-if value="{{errRole}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 15px; color: #B3261E">กรุณากรอกตำแหน่ง</div></sc-if>
-</div></div>
+</div>
 <div style="display: flex; flex-wrap: wrap; gap: 22px 20px"><div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
 <label for="f-email" style="font-weight: 500">อีเมล</label>
 <input id="f-email" type="email" autocomplete="email" value="{{email}}" onChange="{{setEmail}}" style="height: 52px; box-sizing: border-box; width: 100%; padding: 0 16px; font-size: 16px; color: #14233F; background: #FFFFFF; border: 1px solid #8391A8; border-radius: 6px">
@@ -95,36 +91,36 @@ input,button,select{font-family:inherit}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.blank = { name: '', company: '', role: '', email: '', phone: '', consent: false, tried: false, done: false, serverErr: '', busy: false };
+this.blank = { name: '', company: '', email: '', phone: '', consent: false, tried: false, done: false, serverErr: '', busy: false };
 this.state = { ...this.blank };
 }
 renderVals() {
 const s = this.state;
 const set = (k) => (e) => this.setState({ [k]: e.target.value, serverErr: '' });
 const ok = [
-!!s.name.trim(), !!s.company.trim(), !!s.role.trim(),
+!!s.name.trim(), !!s.company.trim(),
 /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim()),
 /^\d{9,10}$/.test(s.phone.replace(/[\s-]/g, '')),
 s.consent
 ];
 const n = ok.filter(Boolean).length;
 const out = {
-name: s.name, company: s.company, role: s.role, email: s.email, phone: s.phone, consent: s.consent,
-setName: set('name'), setCompany: set('company'), setRole: set('role'), setEmail: set('email'), setPhone: set('phone'),
+name: s.name, company: s.company, email: s.email, phone: s.phone, consent: s.consent,
+setName: set('name'), setCompany: set('company'), setEmail: set('email'), setPhone: set('phone'),
 setConsent: (e) => this.setState({ consent: e.target.checked }),
 badgeName: s.name.trim() || 'ชื่อของคุณ',
 badgeCompany: s.company.trim() || 'บริษัท / หน่วยงาน',
-errName: s.tried && !ok[0], errCompany: s.tried && !ok[1], errRole: s.tried && !ok[2],
-errEmail: (s.tried && !ok[3]) || !!s.serverErr, errPhone: s.tried && !ok[4], errConsent: s.tried && !ok[5],
+errName: s.tried && !ok[0], errCompany: s.tried && !ok[1],
+errEmail: (s.tried && !ok[2]) || !!s.serverErr, errPhone: s.tried && !ok[3], errConsent: s.tried && !ok[4],
 emailErrText: s.serverErr || 'กรุณากรอกอีเมลให้ถูกต้อง',
 showForm: !s.done, done: s.done,
 submit: (e) => {
 e.preventDefault();
-if (n < 6) { this.setState({ tried: true }); return; }
+if (n < 5) { this.setState({ tried: true }); return; }
 if (s.busy) return;
 this.setState({ busy: true, serverErr: '' });
 window.apiPost('register', {
-name: s.name.trim(), company: s.company.trim(), role: s.role.trim(),
+name: s.name.trim(), company: s.company.trim(),
 email: s.email.trim(), phone: s.phone.replace(/[\s-]/g, ''), consent: s.consent
 }).then((res) => {
 if (res && res.id) { this.setState({ done: true, tried: false, busy: false }); return; }
