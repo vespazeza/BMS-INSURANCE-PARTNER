@@ -1,6 +1,6 @@
 // Google Apps Script Web App URL (ends in /exec). Fill in after deploying
 // google-apps-script/Code.gs — see google-apps-script/README.md.
-window.API_URL = 'https://script.google.com/macros/s/AKfycbxtApU5puO8oYwh5vn-DGV1blZl5-VQmEMlsf8K_mzFd4ovaJOhsBuNFD_y90ClUVM0/exec';
+window.API_URL = 'https://script.google.com/macros/s/AKfycbyRor_3ejvxGpdsstxiBOjgjHXvTvnCfxs5D5aqEfspChbGci2AkeXrNQN5y6bcykS9/exec';
 
 // POST as text/plain so the browser skips a CORS preflight (Apps Script
 // web apps cannot answer an OPTIONS preflight request).
