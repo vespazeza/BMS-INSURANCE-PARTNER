@@ -72,7 +72,6 @@ btnBg: s.open ? '#10264D' : '#FFFFFF', btnFg: s.open ? '#FFFFFF' : '#10264D',
 showCover: !s.playing, showPlayer: s.playing,
 playerSrc: main ? 'https://drive.google.com/file/d/' + main.driveFileId + '/preview' : '',
 playClick: () => {
-if (!s.open) { this.setState({ hint: 'ใส่อีเมลที่ลงทะเบียนก่อน แล้วจึงดูวิดีโอได้' }); return; }
 if (!main) return;
 this.setState({ playing: true });
 },
