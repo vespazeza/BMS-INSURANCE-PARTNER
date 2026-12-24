@@ -47,6 +47,12 @@ input,button,select{font-family:inherit}
 
 <main style="flex: 1.35 1 520px; min-width: 0; box-sizing: border-box; padding: 38px clamp(24px, 6vw, 84px) 36px; display: flex; flex-direction: column; gap: 44px">
 <div style="display: flex; justify-content: flex-end"><nav aria-label="เมนูหลัก" style="display: flex; flex-wrap: wrap; gap: 4px 32px"><a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; font-weight: 600; color: #10264D; text-decoration: none; border-bottom: 2px solid #A6803A">ลงทะเบียน</a><a href="Videos.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 600; color: #80602A; text-decoration: none; background: #F3E9D2"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>วิดีโอแนะนำระบบ</a></nav></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid #D9E0EA">
+<div><h2 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 26px; line-height: 1.4; font-weight: 500">วิดีโอแนะนำระบบ</h2><p style="margin: 4px 0 0; color: #4A5A75">ชมภาพรวมระบบก่อนลงทะเบียน</p></div>
+<sc-if value="{{showCover}}" hint-placeholder-val="{{ true }}"><div onClick="{{playClick}}" style="cursor: pointer"><svg aria-hidden="true" viewBox="0 0 720 405" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #10264D"><circle cx="360" cy="202" r="44" fill="#FFFFFF" opacity="0.15"></circle><circle cx="360" cy="202" r="44" fill="none" stroke="#FFFFFF" stroke-width="1.500"></circle><path d="M349 183L378 202L349 221Z" fill="#FFFFFF"></path></svg></div></sc-if>
+<sc-if value="{{showPlayer}}" hint-placeholder-val="{{ false }}"><iframe src="{{playerSrc}}" title="วิดีโอแนะนำระบบ" allow="autoplay; fullscreen" allowfullscreen="" style="display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; border: 0"></iframe></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px"><div><div style="font-weight: 600">{{videoTitle}}</div><div style="font-size: 14px; color: #4A5A75">{{videoMeta}}</div></div><a href="Videos.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 18px; border: 1px solid #10264D; border-radius: 6px; color: #10264D; text-decoration: none; font-weight: 500">ดาวน์โหลดวิดีโอ</a></div>
+</div>
 <sc-if value="{{showForm}}" hint-placeholder-val="{{ true }}">
 <form onSubmit="{{submit}}" novalidate="" style="display: flex; flex-direction: column; gap: 22px">
 <div style="margin-bottom: 6px"><h2 style="margin: 0; font-family: Trirong, 'Noto Serif Thai', serif; font-size: 32px; line-height: 1.5; font-weight: 500">ข้อมูลผู้สมัคร</h2><p style="margin: 0; color: #4A5A75">กรุณากรอกข้อมูลให้ครบทุกช่อง</p></div>
@@ -91,10 +97,15 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 this.blank = { name: '', company: '', email: '', phone: '', consent: false, tried: false, done: false, serverErr: '', busy: false };
-this.state = { ...this.blank };
+this.state = { ...this.blank, videos: [], playing: false };
 }
+componentDidMount() {
+window.apiGet('videos').then((videos) => this.setState({ videos: videos || [] }));
+}
+size(b) { return b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'; }
 renderVals() {
 const s = this.state;
+const main = s.videos[0];
 const set = (k) => (e) => this.setState({ [k]: e.target.value, serverErr: '' });
 const ok = [
 !!s.name.trim(), !!s.company.trim(),
@@ -107,6 +118,11 @@ const out = {
 name: s.name, company: s.company, email: s.email, phone: s.phone, consent: s.consent,
 setName: set('name'), setCompany: set('company'), setEmail: set('email'), setPhone: set('phone'),
 setConsent: (e) => this.setState({ consent: e.target.checked }),
+showCover: !s.playing, showPlayer: s.playing,
+playerSrc: main ? 'https://drive.google.com/file/d/' + main.driveFileId + '/preview' : '',
+videoTitle: main ? main.title : 'ยังไม่มีวิดีโอในระบบ',
+videoMeta: main ? 'MP4 · ' + this.size(main.sizeBytes) : '',
+playClick: () => { if (main) this.setState({ playing: true }); },
 badgeName: s.name.trim() || 'ชื่อของคุณ',
 badgeCompany: s.company.trim() || 'บริษัท / หน่วยงาน',
 errName: s.tried && !ok[0], errCompany: s.tried && !ok[1],
