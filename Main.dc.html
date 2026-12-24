@@ -40,7 +40,7 @@ input,button,select{font-family:inherit}
 <div style="position: relative; display: flex; flex-direction: column; gap: 18px">
 <div style="font-size: 15px; color: #4A5A75">บัตรผู้เข้าร่วมประชุม</div>
 <div style="overflow-wrap: anywhere"><div style="font-family: Trirong, 'Noto Serif Thai', serif; font-size: 30px; line-height: 1.5; font-weight: 500">{{badgeName}}</div><div style="color: #4A5A75">{{badgeCompany}}</div></div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px 36px; padding-top: 14px; border-top: 1px solid #D9E0EA"><div><div style="font-size: 14px; color: #4A5A75">วันและเวลา</div><div style="font-weight: 500">[วัน เดือน ปี เวลา]</div></div><div><div style="font-size: 14px; color: #4A5A75">เลขที่ลงทะเบียน</div><div style="font-weight: 500">[ระบบออกให้]</div></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 36px; padding-top: 14px; border-top: 1px solid #D9E0EA"><div><div style="font-size: 14px; color: #4A5A75">วันที่ลงทะเบียน</div><div style="font-weight: 500">{{badgeDate}}</div></div><div><div style="font-size: 14px; color: #4A5A75">เลขที่ลงทะเบียน</div><div style="font-weight: 500">{{badgeRegId}}</div></div></div>
 </div>
 </div>
 </section>
@@ -96,13 +96,18 @@ input,button,select{font-family:inherit}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.blank = { name: '', company: '', email: '', phone: '', consent: false, tried: false, done: false, serverErr: '', busy: false };
+this.blank = { name: '', company: '', email: '', phone: '', consent: false, tried: false, done: false, serverErr: '', busy: false, registrationId: '', registeredAt: null };
 this.state = { ...this.blank, videos: [], playing: false };
 }
 componentDidMount() {
 window.apiGet('videos').then((videos) => this.setState({ videos: videos || [] }));
 }
 size(b) { return b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB'; }
+formatDate(d) {
+const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const pad = (n) => String(n).padStart(2, '0');
+return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' น.';
+}
 renderVals() {
 const s = this.state;
 const main = s.videos[0];
@@ -125,6 +130,8 @@ videoMeta: main ? 'MP4 · ' + this.size(main.sizeBytes) : '',
 playClick: () => { if (main) this.setState({ playing: true }); },
 badgeName: s.name.trim() || 'ชื่อของคุณ',
 badgeCompany: s.company.trim() || 'บริษัท / หน่วยงาน',
+badgeDate: s.registeredAt ? this.formatDate(s.registeredAt) : '[วัน เดือน ปี เวลา]',
+badgeRegId: s.registrationId ? ('REG-' + s.registrationId.slice(0, 8).toUpperCase()) : '[ระบบออกให้]',
 errName: s.tried && !ok[0], errCompany: s.tried && !ok[1],
 errEmail: (s.tried && !ok[2]) || !!s.serverErr, errPhone: s.tried && !ok[3], errConsent: s.tried && !ok[4],
 emailErrText: s.serverErr || 'กรุณากรอกอีเมลให้ถูกต้อง',
@@ -138,7 +145,7 @@ window.apiPost('register', {
 name: s.name.trim(), company: s.company.trim(),
 email: s.email.trim(), phone: s.phone.replace(/[\s-]/g, ''), consent: s.consent
 }).then((res) => {
-if (res && res.id) { this.setState({ done: true, tried: false, busy: false }); return; }
+if (res && res.id) { this.setState({ done: true, tried: false, busy: false, registrationId: res.id, registeredAt: new Date() }); return; }
 if (res && res.error === 'duplicate_email') { this.setState({ busy: false, serverErr: 'อีเมลนี้ลงทะเบียนแล้ว' }); return; }
 this.setState({ busy: false, serverErr: 'ส่งข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง' });
 }).catch(() => this.setState({ busy: false, serverErr: 'เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง' }));
